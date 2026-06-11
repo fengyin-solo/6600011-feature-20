@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { useEEGStore } from '../store/eeg';
+import { useTheme } from '../store/theme';
 import { EEGData, BandPower, BrainState, CorrelationData } from '../types';
 import axios from 'axios';
 
@@ -111,6 +112,7 @@ export const WaveformChart: React.FC = () => {
     eegData, selectedChannel, setEEGData, setBandPower, setBrainState, setCorrelationData,
     isRecording, addRecordingFrame, playbackMode,
   } = useEEGStore();
+  const { colors } = useTheme();
   const [loading, setLoading] = useState(false);
   const intervalRef = useRef<number | null>(null);
 
@@ -163,26 +165,28 @@ export const WaveformChart: React.FC = () => {
   const channelName = CHANNEL_NAMES[selectedChannel] || selectedChannel;
 
   return (
-    <div style={{ padding: '16px', background: '#fff', borderRadius: '12px', margin: '16px', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
+    <div style={{ padding: '16px', background: colors.cardBg, borderRadius: '12px', margin: '16px', boxShadow: colors.cardShadow, border: `1px solid ${colors.cardBorder}`, transition: 'background 0.3s ease, border-color 0.3s ease' }}>
       <h3 style={{ margin: '0 0 12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
         <span style={{ fontSize: '20px' }}>📈</span>
-        <span>{selectedChannel}</span>
-        <span style={{ fontSize: '13px', color: '#666', fontWeight: 400 }}>{channelName} · 波形图</span>
+        <span style={{ color: colors.textPrimary }}>{selectedChannel}</span>
+        <span style={{ fontSize: '13px', color: colors.textSecondary, fontWeight: 400 }}>{channelName} · 波形图</span>
         {isRecording && (
-          <span style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '12px', color: '#d32f2f', fontWeight: 500 }}>
-            <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#d32f2f', animation: 'pulse 1s infinite' }} />
+          <span style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '12px', color: colors.statusFatigued, fontWeight: 500 }}>
+            <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: colors.statusFatigued, animation: 'pulse 1s infinite' }} />
             录制中
           </span>
         )}
         {playbackMode && (
-          <span style={{ fontSize: '12px', color: '#1565c0', fontWeight: 500 }}>⏮ 回放模式</span>
+          <span style={{ fontSize: '12px', color: colors.accent, fontWeight: 500 }}>⏮ 回放模式</span>
         )}
-        {loading && !playbackMode && <span style={{ fontSize: '12px', color: '#999' }}>刷新中...</span>}
+        {loading && !playbackMode && <span style={{ fontSize: '12px', color: colors.textTertiary }}>刷新中...</span>}
       </h3>
       <ResponsiveContainer width="100%" height={200}>
         <LineChart data={chartData}>
-          <XAxis dataKey="t" tick={{ fontSize: 10 }} /><YAxis tick={{ fontSize: 10 }} /><Tooltip />
-          <Line type="monotone" dataKey="value" stroke="#1565c0" dot={false} strokeWidth={1.5} />
+          <XAxis dataKey="t" tick={{ fontSize: 10, fill: colors.chartAxisText }} stroke={colors.chartAxisLine} />
+          <YAxis tick={{ fontSize: 10, fill: colors.chartAxisText }} stroke={colors.chartAxisLine} />
+          <Tooltip contentStyle={{ background: colors.chartTooltipBg, color: colors.chartTooltipText, border: `1px solid ${colors.chartTooltipBorder}`, borderRadius: '6px' }} />
+          <Line type="monotone" dataKey="value" stroke={colors.accent} dot={false} strokeWidth={1.5} />
         </LineChart>
       </ResponsiveContainer>
     </div>

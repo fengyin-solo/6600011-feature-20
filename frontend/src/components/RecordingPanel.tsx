@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useEEGStore } from '../store/eeg';
+import { useTheme } from '../store/theme';
 import { Recording } from '../types';
 
 const CHANNEL_NAMES: Record<string, string> = {
@@ -41,6 +42,7 @@ export const RecordingPanel: React.FC = () => {
     setPlaybackPlaying,
     selectedChannel,
   } = useEEGStore();
+  const { colors } = useTheme();
 
   const [recordingName, setRecordingName] = useState('');
   const [showNameDialog, setShowNameDialog] = useState(false);
@@ -132,8 +134,8 @@ export const RecordingPanel: React.FC = () => {
   };
 
   return (
-    <div style={{ padding: '16px', background: '#fff', borderRadius: '12px', margin: '16px', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
-      <h3 style={{ margin: '0 0 16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+    <div style={{ padding: '16px', background: colors.cardBg, borderRadius: '12px', margin: '16px', boxShadow: colors.cardShadow, border: `1px solid ${colors.cardBorder}`, transition: 'background 0.3s ease, border-color 0.3s ease' }}>
+      <h3 style={{ margin: '0 0 16px', display: 'flex', alignItems: 'center', gap: '8px', color: colors.textPrimary }}>
         <span style={{ fontSize: '20px' }}>⏺</span>
         录制与回放
       </h3>
@@ -172,7 +174,7 @@ export const RecordingPanel: React.FC = () => {
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 padding: '12px',
-                background: '#ffebee',
+                background: colors.recordingActiveBg,
                 borderRadius: '8px',
                 marginBottom: '12px',
               }}>
@@ -181,12 +183,12 @@ export const RecordingPanel: React.FC = () => {
                     width: '10px',
                     height: '10px',
                     borderRadius: '50%',
-                    background: '#d32f2f',
+                    background: colors.recordingActiveText,
                     animation: 'pulse 1s infinite',
                   }} />
-                  <span style={{ fontSize: '13px', fontWeight: 500, color: '#d32f2f' }}>录制中</span>
+                  <span style={{ fontSize: '13px', fontWeight: 500, color: colors.recordingActiveText }}>录制中</span>
                 </div>
-                <span style={{ fontSize: '14px', fontWeight: 600, color: '#333' }}>
+                <span style={{ fontSize: '14px', fontWeight: 600, color: colors.textPrimary }}>
                   {formatDuration(elapsedTime)} · {currentRecordingFrames.length} 帧
                 </span>
               </div>
@@ -195,9 +197,9 @@ export const RecordingPanel: React.FC = () => {
                 style={{
                   width: '100%',
                   padding: '10px',
-                  background: '#757575',
-                  color: '#fff',
-                  border: 'none',
+                  background: colors.btnSecondaryBg,
+                  color: colors.textPrimary,
+                  border: `1px solid ${colors.cardBorder}`,
                   borderRadius: '8px',
                   fontSize: '14px',
                   fontWeight: 600,
@@ -215,9 +217,9 @@ export const RecordingPanel: React.FC = () => {
         <div style={{
           marginBottom: '16px',
           padding: '14px',
-          background: 'linear-gradient(135deg, #e3f2fd, #bbdefb)',
+          background: colors.playbackBg,
           borderRadius: '10px',
-          border: '1px solid #90caf9',
+          border: `1px solid ${colors.playbackBorder}`,
         }}>
           <div style={{
             display: 'flex',
@@ -226,10 +228,10 @@ export const RecordingPanel: React.FC = () => {
             marginBottom: '12px',
           }}>
             <div>
-              <div style={{ fontSize: '13px', fontWeight: 600, color: '#1565c0' }}>
+              <div style={{ fontSize: '13px', fontWeight: 600, color: colors.playbackAccent }}>
                 {activeRecording.name}
               </div>
-              <div style={{ fontSize: '11px', color: '#666', marginTop: '2px' }}>
+              <div style={{ fontSize: '11px', color: colors.textSecondary, marginTop: '2px' }}>
                 {CHANNEL_NAMES[activeRecording.channel] || activeRecording.channel} · {formatDuration(activeRecording.duration)}
               </div>
             </div>
@@ -237,9 +239,9 @@ export const RecordingPanel: React.FC = () => {
               onClick={exitPlaybackMode}
               style={{
                 padding: '6px 12px',
-                background: '#fff',
-                color: '#1565c0',
-                border: '1px solid #90caf9',
+                background: colors.cardBg,
+                color: colors.playbackAccent,
+                border: `1px solid ${colors.playbackBorder}`,
                 borderRadius: '6px',
                 fontSize: '12px',
                 fontWeight: 500,
@@ -262,7 +264,7 @@ export const RecordingPanel: React.FC = () => {
                 width: '44px',
                 height: '44px',
                 borderRadius: '50%',
-                background: '#1565c0',
+                background: colors.playbackAccent,
                 color: '#fff',
                 border: 'none',
                 fontSize: '18px',
@@ -281,7 +283,7 @@ export const RecordingPanel: React.FC = () => {
                 onClick={handleProgressClick}
                 style={{
                   height: '8px',
-                  background: '#90caf9',
+                  background: colors.playbackBorder,
                   borderRadius: '4px',
                   cursor: 'pointer',
                   position: 'relative',
@@ -291,7 +293,7 @@ export const RecordingPanel: React.FC = () => {
                 <div
                   style={{
                     height: '100%',
-                    background: '#1565c0',
+                    background: colors.playbackAccent,
                     width: `${(playbackState.currentTime / activeRecording.duration) * 100}%`,
                     borderRadius: '4px',
                     transition: 'width 0.1s linear',
@@ -315,7 +317,7 @@ export const RecordingPanel: React.FC = () => {
               />
             </div>
 
-            <span style={{ fontSize: '12px', color: '#666', minWidth: '70px', textAlign: 'right' }}>
+            <span style={{ fontSize: '12px', color: colors.textSecondary, minWidth: '70px', textAlign: 'right' }}>
               {formatDuration(playbackState.currentTime)} / {formatDuration(activeRecording.duration)}
             </span>
           </div>
@@ -326,14 +328,14 @@ export const RecordingPanel: React.FC = () => {
               gap: '8px',
               flexWrap: 'wrap',
               padding: '8px',
-              background: 'rgba(255,255,255,0.5)',
+              background: `${colors.cardBg}80`,
               borderRadius: '6px',
             }}>
-              <span style={{ fontSize: '11px', color: '#1976d2' }}>专注: {playbackState.currentFrame.brainState.focus.toFixed(0)}</span>
-              <span style={{ fontSize: '11px', color: '#388e3c' }}>放松: {playbackState.currentFrame.brainState.relaxation.toFixed(0)}</span>
-              <span style={{ fontSize: '11px', color: '#d32f2f' }}>疲劳: {playbackState.currentFrame.brainState.fatigue.toFixed(0)}</span>
-              <span style={{ fontSize: '11px', color: '#666' }}>|</span>
-              <span style={{ fontSize: '11px', color: '#1565c0' }}>α: {playbackState.currentFrame.bands.alpha.toFixed(2)}</span>
+              <span style={{ fontSize: '11px', color: colors.statusFocused }}>专注: {playbackState.currentFrame.brainState.focus.toFixed(0)}</span>
+              <span style={{ fontSize: '11px', color: colors.statusRelaxed }}>放松: {playbackState.currentFrame.brainState.relaxation.toFixed(0)}</span>
+              <span style={{ fontSize: '11px', color: colors.statusFatigued }}>疲劳: {playbackState.currentFrame.brainState.fatigue.toFixed(0)}</span>
+              <span style={{ fontSize: '11px', color: colors.textTertiary }}>|</span>
+              <span style={{ fontSize: '11px', color: colors.accent }}>α: {playbackState.currentFrame.bands.alpha.toFixed(2)}</span>
               <span style={{ fontSize: '11px', color: '#e53935' }}>β: {playbackState.currentFrame.bands.beta.toFixed(2)}</span>
               <span style={{ fontSize: '11px', color: '#2e7d32' }}>θ: {playbackState.currentFrame.bands.theta.toFixed(2)}</span>
             </div>
@@ -344,7 +346,7 @@ export const RecordingPanel: React.FC = () => {
       <div>
         <div style={{
           fontSize: '12px',
-          color: '#666',
+          color: colors.textSecondary,
           marginBottom: '8px',
           fontWeight: 500,
         }}>
@@ -354,9 +356,9 @@ export const RecordingPanel: React.FC = () => {
           <div style={{
             padding: '24px',
             textAlign: 'center',
-            color: '#999',
+            color: colors.textTertiary,
             fontSize: '13px',
-            border: '1px dashed #e0e0e0',
+            border: `1px dashed ${colors.emptyBorder}`,
             borderRadius: '8px',
           }}>
             暂无录制记录
@@ -370,10 +372,10 @@ export const RecordingPanel: React.FC = () => {
                   padding: '12px',
                   borderRadius: '8px',
                   border: activeRecording?.id === recording.id
-                    ? '2px solid #1565c0'
-                    : '1px solid #e0e0e0',
+                    ? `2px solid ${colors.accent}`
+                    : `1px solid ${colors.cardBorder}`,
                   marginBottom: '8px',
-                  background: activeRecording?.id === recording.id ? '#e3f2fd' : '#fff',
+                  background: activeRecording?.id === recording.id ? colors.accentLight : colors.cardBg,
                 }}
               >
                 <div style={{
@@ -386,14 +388,14 @@ export const RecordingPanel: React.FC = () => {
                     <div style={{
                       fontSize: '13px',
                       fontWeight: 600,
-                      color: '#333',
+                      color: colors.textPrimary,
                       whiteSpace: 'nowrap',
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
                     }}>
                       {recording.name}
                     </div>
-                    <div style={{ fontSize: '11px', color: '#999', marginTop: '2px' }}>
+                    <div style={{ fontSize: '11px', color: colors.textTertiary, marginTop: '2px' }}>
                       {formatTime(recording.startTime)} · {CHANNEL_NAMES[recording.channel] || recording.channel}
                     </div>
                   </div>
@@ -402,8 +404,8 @@ export const RecordingPanel: React.FC = () => {
                       onClick={() => handlePlayRecording(recording)}
                       style={{
                         padding: '4px 10px',
-                        background: activeRecording?.id === recording.id ? '#1565c0' : '#f5f5f5',
-                        color: activeRecording?.id === recording.id ? '#fff' : '#1565c0',
+                        background: activeRecording?.id === recording.id ? colors.btnPrimaryBg : colors.btnSecondaryBg,
+                        color: activeRecording?.id === recording.id ? colors.btnPrimaryText : colors.accent,
                         border: 'none',
                         borderRadius: '4px',
                         fontSize: '11px',
@@ -417,8 +419,8 @@ export const RecordingPanel: React.FC = () => {
                       onClick={() => deleteRecording(recording.id)}
                       style={{
                         padding: '4px 8px',
-                        background: '#ffebee',
-                        color: '#d32f2f',
+                        background: colors.btnDangerBg,
+                        color: colors.btnDangerText,
                         border: 'none',
                         borderRadius: '4px',
                         fontSize: '11px',
@@ -434,10 +436,10 @@ export const RecordingPanel: React.FC = () => {
                   justifyContent: 'space-between',
                   alignItems: 'center',
                 }}>
-                  <span style={{ fontSize: '11px', color: '#666' }}>
+                  <span style={{ fontSize: '11px', color: colors.textSecondary }}>
                     时长: {formatDuration(recording.duration)} · {recording.frames.length} 帧
                   </span>
-                  <span style={{ fontSize: '11px', color: '#999' }}>
+                  <span style={{ fontSize: '11px', color: colors.textTertiary }}>
                     {recording.channel}
                   </span>
                 </div>
@@ -454,20 +456,20 @@ export const RecordingPanel: React.FC = () => {
           left: 0,
           right: 0,
           bottom: 0,
-          background: 'rgba(0,0,0,0.5)',
+          background: colors.dialogOverlay,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           zIndex: 1000,
         }}>
           <div style={{
-            background: '#fff',
+            background: colors.dialogBg,
             padding: '24px',
             borderRadius: '12px',
             width: '320px',
             boxShadow: '0 8px 32px rgba(0,0,0,0.2)',
           }}>
-            <h4 style={{ margin: '0 0 16px', fontSize: '16px', color: '#333' }}>
+            <h4 style={{ margin: '0 0 16px', fontSize: '16px', color: colors.textPrimary }}>
               保存录制
             </h4>
             <input
@@ -479,11 +481,13 @@ export const RecordingPanel: React.FC = () => {
               style={{
                 width: '100%',
                 padding: '10px 12px',
-                border: '1px solid #e0e0e0',
+                border: `1px solid ${colors.inputBorder}`,
                 borderRadius: '8px',
                 fontSize: '14px',
                 marginBottom: '16px',
                 boxSizing: 'border-box',
+                background: colors.inputBg,
+                color: colors.inputText,
               }}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') handleConfirmSave();
@@ -494,8 +498,8 @@ export const RecordingPanel: React.FC = () => {
                 onClick={handleCancelSave}
                 style={{
                   padding: '8px 16px',
-                  background: '#f5f5f5',
-                  color: '#666',
+                  background: colors.btnSecondaryBg,
+                  color: colors.btnSecondaryText,
                   border: 'none',
                   borderRadius: '6px',
                   fontSize: '13px',
@@ -508,8 +512,8 @@ export const RecordingPanel: React.FC = () => {
                 onClick={handleConfirmSave}
                 style={{
                   padding: '8px 16px',
-                  background: '#1565c0',
-                  color: '#fff',
+                  background: colors.btnPrimaryBg,
+                  color: colors.btnPrimaryText,
                   border: 'none',
                   borderRadius: '6px',
                   fontSize: '13px',

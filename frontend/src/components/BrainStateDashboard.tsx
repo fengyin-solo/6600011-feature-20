@@ -1,5 +1,6 @@
 import React from 'react';
 import { useEEGStore } from '../store/eeg';
+import { useTheme } from '../store/theme';
 
 const CHANNEL_NAMES: Record<string, string> = {
   Fp1: '左前额', Fp2: '右前额', F3: '左额', F4: '右额',
@@ -7,17 +8,17 @@ const CHANNEL_NAMES: Record<string, string> = {
   O1: '左枕', O2: '右枕'
 };
 
-const ScoreBar: React.FC<{ label: string; value: number; color: string; icon: string }> = ({ label, value, color, icon }) => {
+const ScoreBar: React.FC<{ label: string; value: number; color: string; icon: string; colors: ReturnType<typeof useTheme>['colors'] }> = ({ label, value, color, icon, colors }) => {
   return (
     <div style={{ marginBottom: '14px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-        <span style={{ fontSize: '13px', fontWeight: 500, color: '#333', display: 'flex', alignItems: 'center', gap: '6px' }}>
+        <span style={{ fontSize: '13px', fontWeight: 500, color: colors.textPrimary, display: 'flex', alignItems: 'center', gap: '6px' }}>
           <span>{icon}</span>
           {label}
         </span>
         <span style={{ fontSize: '16px', fontWeight: 700, color }}>{value.toFixed(1)}</span>
       </div>
-      <div style={{ height: '10px', background: '#e0e0e0', borderRadius: '5px', overflow: 'hidden' }}>
+      <div style={{ height: '10px', background: colors.barBg, borderRadius: '5px', overflow: 'hidden' }}>
         <div
           style={{
             height: '100%',
@@ -34,40 +35,41 @@ const ScoreBar: React.FC<{ label: string; value: number; color: string; icon: st
 
 export const BrainStateDashboard: React.FC = () => {
   const { brainState, selectedChannel, playbackMode, activeRecording, playbackState } = useEEGStore();
+  const { colors } = useTheme();
   const channelName = CHANNEL_NAMES[selectedChannel] || selectedChannel;
 
   if (!brainState) {
     return (
-      <div style={{ padding: '16px', background: '#fff', borderRadius: '12px', margin: '16px', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
-        <div style={{ marginBottom: '16px', padding: '16px', background: 'linear-gradient(135deg, #1565c0, #0d47a1)', borderRadius: '10px', color: '#fff', textAlign: 'center' }}>
+      <div style={{ padding: '16px', background: colors.cardBg, borderRadius: '12px', margin: '16px', boxShadow: colors.cardShadow, border: `1px solid ${colors.cardBorder}`, transition: 'background 0.3s ease, border-color 0.3s ease' }}>
+        <div style={{ marginBottom: '16px', padding: '16px', background: `linear-gradient(135deg, ${colors.accent}, ${colors.accentDark})`, borderRadius: '10px', color: '#fff', textAlign: 'center' }}>
           <div style={{ fontSize: '11px', opacity: 0.8, marginBottom: '4px' }}>当前关注通道</div>
           <div style={{ fontSize: '28px', fontWeight: 800, letterSpacing: '2px' }}>{selectedChannel}</div>
           <div style={{ fontSize: '12px', opacity: 0.8, marginTop: '2px' }}>{channelName}</div>
         </div>
-        <h3 style={{ margin: '0 0 12px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+        <h3 style={{ margin: '0 0 12px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', color: colors.textPrimary }}>
           <span>🧠</span>
           {playbackMode ? '回放脑状态' : '实时脑状态'}
-          {playbackMode && <span style={{ fontSize: '12px', color: '#1565c0', fontWeight: 500 }}>⏮ 回放中</span>}
+          {playbackMode && <span style={{ fontSize: '12px', color: colors.accent, fontWeight: 500 }}>⏮ 回放中</span>}
         </h3>
-        <div style={{ color: '#999', padding: '40px 0', textAlign: 'center' }}>等待数据中...</div>
+        <div style={{ color: colors.textTertiary, padding: '40px 0', textAlign: 'center' }}>等待数据中...</div>
       </div>
     );
   }
 
   return (
-    <div style={{ padding: '16px', background: '#fff', borderRadius: '12px', margin: '16px', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
+    <div style={{ padding: '16px', background: colors.cardBg, borderRadius: '12px', margin: '16px', boxShadow: colors.cardShadow, border: `1px solid ${colors.cardBorder}`, transition: 'background 0.3s ease, border-color 0.3s ease' }}>
       <div style={{
         marginBottom: '16px',
         padding: '16px',
         background: playbackMode
           ? 'linear-gradient(135deg, #6a1b9a, #4a148c)'
-          : 'linear-gradient(135deg, #1565c0, #0d47a1)',
+          : `linear-gradient(135deg, ${colors.accent}, ${colors.accentDark})`,
         borderRadius: '10px',
         color: '#fff',
         textAlign: 'center',
         boxShadow: playbackMode
           ? '0 4px 12px rgba(106, 27, 154, 0.4)'
-          : '0 4px 12px rgba(21, 101, 192, 0.4)',
+          : `0 4px 12px ${colors.accent}66`,
         transition: 'all 0.3s ease',
       }}>
         <div style={{ fontSize: '11px', opacity: 0.85, marginBottom: '4px' }}>
@@ -82,10 +84,10 @@ export const BrainStateDashboard: React.FC = () => {
         )}
       </div>
 
-      <h3 style={{ margin: '0 0 16px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+      <h3 style={{ margin: '0 0 16px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', color: colors.textPrimary }}>
         <span>🧠</span>
         {playbackMode ? '回放脑状态' : '实时脑状态'}
-        {playbackMode && <span style={{ fontSize: '12px', color: '#1565c0', fontWeight: 500 }}>⏮ 回放模式</span>}
+        {playbackMode && <span style={{ fontSize: '12px', color: colors.accent, fontWeight: 500 }}>⏮ 回放模式</span>}
       </h3>
 
       <div
@@ -101,7 +103,7 @@ export const BrainStateDashboard: React.FC = () => {
         }}
       >
         <div>
-          <div style={{ fontSize: '12px', color: '#666', marginBottom: '4px' }}>当前状态</div>
+          <div style={{ fontSize: '12px', color: colors.textSecondary, marginBottom: '4px' }}>当前状态</div>
           <div style={{ fontSize: '32px', fontWeight: 800, color: brainState.statusColor, letterSpacing: '2px' }}>
             {brainState.statusLabel}
           </div>
@@ -124,11 +126,11 @@ export const BrainStateDashboard: React.FC = () => {
         </div>
       </div>
 
-      <ScoreBar label="专注度" value={brainState.focus} color="#1976d2" icon="🎯" />
-      <ScoreBar label="放松度" value={brainState.relaxation} color="#388e3c" icon="🍃" />
-      <ScoreBar label="疲劳度" value={brainState.fatigue} color="#d32f2f" icon="😴" />
+      <ScoreBar label="专注度" value={brainState.focus} color={colors.statusFocused} icon="🎯" colors={colors} />
+      <ScoreBar label="放松度" value={brainState.relaxation} color={colors.statusRelaxed} icon="🍃" colors={colors} />
+      <ScoreBar label="疲劳度" value={brainState.fatigue} color={colors.statusFatigued} icon="😴" colors={colors} />
 
-      <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: '1px solid #eee', fontSize: '11px', color: '#999', textAlign: 'right' }}>
+      <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: `1px solid ${colors.divider}`, fontSize: '11px', color: colors.textTertiary, textAlign: 'right' }}>
         最后更新: {new Date(brainState.timestamp).toLocaleTimeString()}
       </div>
 
